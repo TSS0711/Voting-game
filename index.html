@@ -6,123 +6,30 @@
   <title>Who's Most Likely?</title>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body {
-      margin: 0;
-      background: #12121e;
-      color: #ffffff;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      min-height: 100vh;
-      padding: 16px;
-    }
-    .card {
-      background: #1e1e30;
-      width: 100%;
-      max-width: 440px;
-      padding: 24px;
-      border-radius: 16px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
-      text-align: center;
-    }
+    body { margin: 0; background: #12121e; color: #ffffff; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 16px; }
+    .card { background: #1e1e30; width: 100%; max-width: 440px; padding: 24px; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.4); text-align: center; }
     h1 { margin-top: 0; font-size: 1.7rem; }
     h2 { font-size: 1.35rem; margin: 12px 0; }
     .subtitle { color: #a8a8c8; margin-bottom: 22px; font-size: 0.95rem; }
-    input, textarea, button {
-      width: 100%;
-      padding: 14px;
-      margin: 8px 0;
-      border-radius: 10px;
-      border: none;
-      font-size: 1rem;
-    }
-    input, textarea {
-      background: #2b2b44;
-      color: #ffffff;
-    }
-    textarea {
-      resize: vertical;
-      min-height: 120px;
-      font-size: 0.95rem;
-    }
-    button {
-      background: #6c5ce7;
-      color: white;
-      font-weight: bold;
-      cursor: pointer;
-      transition: transform 0.1s, opacity 0.2s;
-    }
+    input, textarea, button { width: 100%; padding: 14px; margin: 8px 0; border-radius: 10px; border: none; font-size: 1rem; }
+    input, textarea { background: #2b2b44; color: #ffffff; }
+    textarea { resize: vertical; min-height: 120px; font-size: 0.95rem; }
+    button { background: #6c5ce7; color: white; font-weight: bold; cursor: pointer; transition: transform 0.1s, opacity 0.2s; }
     button:hover { opacity: 0.92; }
     button:active { transform: scale(0.98); }
-    button.role-btn {
-      padding: 20px;
-      font-size: 1.2rem;
-      margin: 10px 0;
-    }
+    button.role-btn { padding: 20px; font-size: 1.2rem; margin: 10px 0; }
     button.secondary { background: #00b894; }
-    button.back-btn {
-      background: transparent;
-      color: #a8a8c8;
-      padding: 6px 0;
-      margin-top: 0;
-      margin-bottom: 8px;
-      text-align: left;
-      font-size: 0.95rem;
-    }
+    button.back-btn { background: transparent; color: #a8a8c8; padding: 6px 0; margin: 0 0 8px 0; text-align: left; font-size: 0.95rem; }
     .hidden { display: none; }
-    .pin-badge {
-      display: inline-block;
-      background: #fdcb6e;
-      color: #12121e;
-      font-size: 1.8rem;
-      font-weight: 800;
-      padding: 8px 20px;
-      border-radius: 12px;
-      letter-spacing: 4px;
-      margin: 8px 0;
-    }
-    .player-pill {
-      display: inline-block;
-      background: #2b2b44;
-      padding: 8px 14px;
-      border-radius: 20px;
-      margin: 4px;
-      font-size: 0.95rem;
-    }
-    .vote-btn {
-      background: #2b2b44;
-      border: 2px solid #6c5ce7;
-      margin: 8px 0;
-      font-size: 1.1rem;
-    }
+    .pin-badge { display: inline-block; background: #fdcb6e; color: #12121e; font-size: 1.8rem; font-weight: 800; padding: 8px 20px; border-radius: 12px; letter-spacing: 4px; margin: 8px 0; }
+    .player-pill { display: inline-block; background: #2b2b44; padding: 8px 14px; border-radius: 20px; margin: 4px; font-size: 0.95rem; }
+    .vote-btn { background: #2b2b44; border: 2px solid #6c5ce7; margin: 8px 0; font-size: 1.1rem; }
     .vote-btn.selected { background: #6c5ce7; }
-    .bar-wrap {
-      background: #2b2b44;
-      border-radius: 8px;
-      margin: 10px 0;
-      overflow: hidden;
-      text-align: left;
-      position: relative;
-    }
-    .bar-fill {
-      background: #00b894;
-      height: 38px;
-      transition: width 0.5s ease;
-    }
-    .bar-label {
-      position: absolute;
-      top: 9px;
-      left: 12px;
-      font-weight: bold;
-    }
+    .bar-wrap { background: #2b2b44; border-radius: 8px; margin: 10px 0; overflow: hidden; text-align: left; position: relative; }
+    .bar-fill { background: #00b894; height: 38px; transition: width 0.5s ease; }
+    .bar-label { position: absolute; top: 9px; left: 12px; font-weight: bold; }
     .error { color: #ff7675; font-size: 0.9rem; margin-top: 6px; }
-    .label-left {
-      text-align: left;
-      display: block;
-      font-size: 0.85rem;
-      color: #a8a8c8;
-      margin-top: 8px;
-    }
+    .label-left { text-align: left; display: block; font-size: 0.85rem; color: #a8a8c8; margin-top: 8px; }
   </style>
 </head>
 <body>
@@ -222,8 +129,7 @@ Who is most likely to accidentally reply-all to an email?</textarea>
       const name = document.getElementById("host-name").value.trim();
       const errEl = document.getElementById("host-error");
       if (!name) { errEl.textContent = "Please enter your name first."; return; }
-      const questions = document.getElementById("custom-questions").value
-        .split("\n").map(q => q.trim()).filter(q => q.length > 0);
+      const questions = document.getElementById("custom-questions").value.split("\n").map(q => q.trim()).filter(q => q.length > 0);
       if (questions.length === 0) { errEl.textContent = "Please write at least one question."; return; }
       isHost = true;
       connect(() => ws.send(JSON.stringify({ action: "create", name, questions })));
@@ -252,14 +158,11 @@ Who is most likely to accidentally reply-all to an email?</textarea>
     function nextRound() { ws.send(JSON.stringify({ action: "next" })); }
 
     function handleMessage(msg) {
-      if (msg.type === "error") {
-        document.getElementById("player-error").textContent = msg.message;
-      }
+      if (msg.type === "error") { document.getElementById("player-error").textContent = msg.message; }
       if (msg.type === "lobby") {
         showView("view-lobby");
         document.getElementById("lobby-pin").textContent = msg.pin;
-        document.getElementById("player-list").innerHTML = msg.players
-          .map(p => `<span class="player-pill">${p}</span>`).join("");
+        document.getElementById("player-list").innerHTML = msg.players.map(p => `<span class="player-pill">${p}</span>`).join("");
         if (isHost) {
           document.getElementById("host-controls").classList.remove("hidden");
           document.getElementById("wait-msg").classList.add("hidden");
@@ -281,12 +184,21 @@ Who is most likely to accidentally reply-all to an email?</textarea>
           container.appendChild(btn);
         });
       }
-      if (msg.type === "vote_progress") {
-        document.getElementById("vote-status").textContent = `Votes in: ${msg.voted_count} / ${msg.total_players}`;
-      }
+      if (msg.type === "vote_progress") { document.getElementById("vote-status").textContent = `Votes in: ${msg.voted_count} / ${msg.total_players}`; }
       if (msg.type === "results") {
         showView("view-results");
         document.getElementById("results-question").textContent = msg.question;
         const bars = document.getElementById("results-bars");
         bars.innerHTML = "";
         const totalVotes = Object.values(msg.tallies).reduce((a, b) => a + b, 0) || 1;
+        for (const [player, count] of Object.entries(msg.tallies)) {
+          const pct = Math.round((count / totalVotes) * 100);
+          bars.innerHTML += `<div class="bar-wrap"><div class="bar-fill" style="width: ${pct}%"></div><div class="bar-label">${player}: ${count} vote${count === 1 ? "" : "s"} (${pct}%)</div></div>`;
+        }
+        if (isHost) { document.getElementById("host-next").classList.remove("hidden"); }
+      }
+      if (msg.type === "game_over") { showView("view-gameover"); }
+    }
+  </script>
+</body>
+</html>
