@@ -1,125 +1,292 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Party Voting Game</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Who's Most Likely?</title>
   <style>
-    body { font-family: sans-serif; background: #1e1b4b; color: white; text-align: center; padding: 20px; }
-    .card { max-width: 440px; margin: auto; background: #312e81; padding: 24px; border-radius: 16px; }
-    input, textarea, button { width: 100%; padding: 14px; margin: 8px 0; border-radius: 10px; border: none; font-size: 16px; box-sizing: border-box; font-family: inherit; }
-    textarea { min-height: 110px; resize: vertical; }
-    button { background: #ec4899; color: white; font-weight: bold; cursor: pointer; }
-    button:hover { background: #db2777; }
-    button.choice { background: #4f46e5; }
-    button.choice:hover { background: #4338ca; }
-    .pill { display: inline-block; background: #4338ca; padding: 6px 12px; border-radius: 20px; margin: 4px; }
-    .result-row { background: #1e1b4b; padding: 12px; border-radius: 8px; margin: 8px 0; display: flex; justify-content: space-between; }
-    .small { font-size: 13px; color: #c7d2fe; margin-top: 4px; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      background: #12121e;
+      color: #ffffff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 16px;
+    }
+    .card {
+      background: #1e1e30;
+      width: 100%;
+      max-width: 440px;
+      padding: 24px;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      text-align: center;
+    }
+    h1 { margin-top: 0; font-size: 1.7rem; }
+    h2 { font-size: 1.35rem; margin: 12px 0; }
+    .subtitle { color: #a8a8c8; margin-bottom: 22px; font-size: 0.95rem; }
+    input, textarea, button {
+      width: 100%;
+      padding: 14px;
+      margin: 8px 0;
+      border-radius: 10px;
+      border: none;
+      font-size: 1rem;
+    }
+    input, textarea {
+      background: #2b2b44;
+      color: #ffffff;
+    }
+    textarea {
+      resize: vertical;
+      min-height: 120px;
+      font-size: 0.95rem;
+    }
+    button {
+      background: #6c5ce7;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.2s;
+    }
+    button:hover { opacity: 0.92; }
+    button:active { transform: scale(0.98); }
+    button.role-btn {
+      padding: 20px;
+      font-size: 1.2rem;
+      margin: 10px 0;
+    }
+    button.secondary { background: #00b894; }
+    button.back-btn {
+      background: transparent;
+      color: #a8a8c8;
+      padding: 6px 0;
+      margin-top: 0;
+      margin-bottom: 8px;
+      text-align: left;
+      font-size: 0.95rem;
+    }
+    .hidden { display: none; }
+    .pin-badge {
+      display: inline-block;
+      background: #fdcb6e;
+      color: #12121e;
+      font-size: 1.8rem;
+      font-weight: 800;
+      padding: 8px 20px;
+      border-radius: 12px;
+      letter-spacing: 4px;
+      margin: 8px 0;
+    }
+    .player-pill {
+      display: inline-block;
+      background: #2b2b44;
+      padding: 8px 14px;
+      border-radius: 20px;
+      margin: 4px;
+      font-size: 0.95rem;
+    }
+    .vote-btn {
+      background: #2b2b44;
+      border: 2px solid #6c5ce7;
+      margin: 8px 0;
+      font-size: 1.1rem;
+    }
+    .vote-btn.selected { background: #6c5ce7; }
+    .bar-wrap {
+      background: #2b2b44;
+      border-radius: 8px;
+      margin: 10px 0;
+      overflow: hidden;
+      text-align: left;
+      position: relative;
+    }
+    .bar-fill {
+      background: #00b894;
+      height: 38px;
+      transition: width 0.5s ease;
+    }
+    .bar-label {
+      position: absolute;
+      top: 9px;
+      left: 12px;
+      font-weight: bold;
+    }
+    .error { color: #ff7675; font-size: 0.9rem; margin-top: 6px; }
+    .label-left {
+      text-align: left;
+      display: block;
+      font-size: 0.85rem;
+      color: #a8a8c8;
+      margin-top: 8px;
+    }
   </style>
 </head>
 <body>
-  <div class="card" id="app">
-    <h1>Who's Most Likely?</h1>
-    <input id="nameInput" placeholder="Enter your name (e.g. Hans)">
-    <textarea id="questionsInput" placeholder="Write your questions here (one per line)...&#10;Leave blank to use default questions!"></textarea>
-    <button onclick="connect('create')">Create New Room</button>
+  <div class="card">
+    <h1>🎭 Who's Most Likely?</h1>
 
-    <hr style="border-color:#4338ca; margin:16px 0;">
-    <input id="pinInput" placeholder="4-digit Room PIN">
-    <button onclick="connect('join')">Join Room</button>
+    <div id="view-home">
+      <p class="subtitle">Choose how you want to play:</p>
+      <button class="role-btn" onclick="openRole('host')">👑 Host</button>
+      <button class="role-btn secondary" onclick="openRole('player')">🎮 Player</button>
+    </div>
+
+    <div id="view-host" class="hidden">
+      <button class="back-btn" onclick="goHome()">← Back</button>
+      <h2>Host a Game</h2>
+      <input id="host-name" placeholder="Enter your name" maxlength="16" />
+      <label class="label-left" for="custom-questions">Write your own questions (one per line):</label>
+      <textarea id="custom-questions">Who is most likely to survive a zombie apocalypse?
+Who is most likely to become a millionaire?
+Who is most likely to forget their own birthday?
+Who is most likely to accidentally reply-all to an email?</textarea>
+      <button onclick="createRoom()">Create Room</button>
+      <p id="host-error" class="error"></p>
+    </div>
+
+    <div id="view-player" class="hidden">
+      <button class="back-btn" onclick="goHome()">← Back</button>
+      <h2>Join a Game</h2>
+      <input id="player-name" placeholder="Enter your name" maxlength="16" />
+      <input id="pin-input" placeholder="Enter 4-digit PIN" maxlength="4" inputmode="numeric" />
+      <button class="secondary" onclick="joinRoom()">Join Room</button>
+      <p id="player-error" class="error"></p>
+    </div>
+
+    <div id="view-lobby" class="hidden">
+      <p>Share this Room PIN:</p>
+      <div id="lobby-pin" class="pin-badge">----</div>
+      <h3>Players in Lobby</h3>
+      <div id="player-list"></div>
+      <div id="host-controls" class="hidden" style="margin-top: 20px;">
+        <button onclick="startGame()">Start Game</button>
+      </div>
+      <p id="wait-msg" style="color:#a8a8c8;">Waiting for host to start...</p>
+    </div>
+
+    <div id="view-vote" class="hidden">
+      <p id="round-label" style="color:#a8a8c8;"></p>
+      <h2 id="question-text"></h2>
+      <div id="vote-options"></div>
+      <p id="vote-status" style="color:#a8a8c8; margin-top: 12px;"></p>
+    </div>
+
+    <div id="view-results" class="hidden">
+      <h2 id="results-question"></h2>
+      <div id="results-bars"></div>
+      <div id="host-next" class="hidden" style="margin-top: 20px;">
+        <button onclick="nextRound()">Next Question</button>
+      </div>
+    </div>
+
+    <div id="view-gameover" class="hidden">
+      <h2>🎉 Game Over!</h2>
+      <p>Thanks for playing!</p>
+      <button onclick="location.reload()">Play Again</button>
+    </div>
   </div>
 
   <script>
-    let ws, myName, pendingQuestions = [];
+    let ws;
+    let isHost = false;
+    let hasVoted = false;
 
-    function connect(action) {
-      myName = document.getElementById("nameInput").value.trim();
-      const pin = document.getElementById("pinInput").value.trim() || "0000";
-      if (!myName) return alert("Please enter your name!");
+    function showView(id) {
+      ["view-home", "view-host", "view-player", "view-lobby", "view-vote", "view-results", "view-gameover"]
+        .forEach(v => document.getElementById(v).classList.add("hidden"));
+      document.getElementById(id).classList.remove("hidden");
+    }
 
-      if (action === "create") {
-        const raw = document.getElementById("questionsInput").value;
-        pendingQuestions = raw.split(String.fromCharCode(10)).map(function(q) {
-          return q.trim();
-        }).filter(function(q) {
-          return q.length > 0;
+    function openRole(role) {
+      document.getElementById("host-error").textContent = "";
+      document.getElementById("player-error").textContent = "";
+      showView(role === "host" ? "view-host" : "view-player");
+    }
+
+    function goHome() {
+      showView("view-home");
+    }
+
+    function connect(onOpenCallback) {
+      const protocol = location.protocol === "https:" ? "wss" : "ws";
+      ws = new WebSocket(`${protocol}://${location.host}/ws`);
+      ws.onopen = onOpenCallback;
+      ws.onmessage = (event) => handleMessage(JSON.parse(event.data));
+    }
+
+    function createRoom() {
+      const name = document.getElementById("host-name").value.trim();
+      const errEl = document.getElementById("host-error");
+      if (!name) { errEl.textContent = "Please enter your name first."; return; }
+      const questions = document.getElementById("custom-questions").value
+        .split("\n").map(q => q.trim()).filter(q => q.length > 0);
+      if (questions.length === 0) { errEl.textContent = "Please write at least one question."; return; }
+      isHost = true;
+      connect(() => ws.send(JSON.stringify({ action: "create", name, questions })));
+    }
+
+    function joinRoom() {
+      const name = document.getElementById("player-name").value.trim();
+      const pin = document.getElementById("pin-input").value.trim();
+      const errEl = document.getElementById("player-error");
+      if (!name) { errEl.textContent = "Please enter your name."; return; }
+      if (pin.length !== 4) { errEl.textContent = "Please enter the 4-digit Room PIN."; return; }
+      isHost = false;
+      connect(() => ws.send(JSON.stringify({ action: "join", name, pin })));
+    }
+
+    function startGame() { ws.send(JSON.stringify({ action: "start" })); }
+
+    function castVote(targetName, btnElement) {
+      if (hasVoted) return;
+      hasVoted = true;
+      document.querySelectorAll(".vote-btn").forEach(b => b.classList.remove("selected"));
+      btnElement.classList.add("selected");
+      ws.send(JSON.stringify({ action: "vote", target: targetName }));
+    }
+
+    function nextRound() { ws.send(JSON.stringify({ action: "next" })); }
+
+    function handleMessage(msg) {
+      if (msg.type === "error") {
+        document.getElementById("player-error").textContent = msg.message;
+      }
+      if (msg.type === "lobby") {
+        showView("view-lobby");
+        document.getElementById("lobby-pin").textContent = msg.pin;
+        document.getElementById("player-list").innerHTML = msg.players
+          .map(p => `<span class="player-pill">${p}</span>`).join("");
+        if (isHost) {
+          document.getElementById("host-controls").classList.remove("hidden");
+          document.getElementById("wait-msg").classList.add("hidden");
+        }
+      }
+      if (msg.type === "question") {
+        hasVoted = false;
+        showView("view-vote");
+        document.getElementById("round-label").textContent = `Question ${msg.round} of ${msg.total}`;
+        document.getElementById("question-text").textContent = msg.question;
+        document.getElementById("vote-status").textContent = "Tap a name to vote!";
+        const container = document.getElementById("vote-options");
+        container.innerHTML = "";
+        msg.players.forEach(player => {
+          const btn = document.createElement("button");
+          btn.className = "vote-btn";
+          btn.textContent = player;
+          btn.onclick = () => castVote(player, btn);
+          container.appendChild(btn);
         });
       }
-
-      const proto = location.protocol === "https:" ? "wss" : "ws";
-      const url = proto + "://" + location.host + "/ws/" + action + "/" + pin + "/" + encodeURIComponent(myName);
-      ws = new WebSocket(url);
-
-      ws.onerror = function() {
-        alert("Could not connect to the game server! Check your VS Code terminal.");
-      };
-
-      ws.onopen = function() {
-        if (action === "create" && pendingQuestions.length > 0) {
-          send("SET_QUESTIONS", { questions: pendingQuestions });
-        }
-      };
-
-      ws.onmessage = function(e) {
-        const data = JSON.parse(e.data);
-        if (data.type === "ERROR") return alert(data.msg);
-        render(data);
-      };
-    }
-
-    function send(action, extra) {
-      ws.send(JSON.stringify(Object.assign({ action: action }, extra || {})));
-    }
-
-    function render(s) {
-      const app = document.getElementById("app");
-      const isHost = s.host === myName;
-
-      if (s.phase === "LOBBY") {
-        let pills = s.players.map(function(p) { return '<span class="pill">' + p + '</span>'; }).join("");
-        let actionArea = isHost
-          ? '<button onclick="send(\'START\')" style="margin-top:20px">Start Game</button>'
-          : '<p>Waiting for ' + s.host + ' to start...</p>';
-
-        app.innerHTML =
-          '<h2>Room PIN: <span style="color:#f472b6">' + s.pin + '</span></h2>' +
-          '<p class="small">' + s.q_total + ' question' + (s.q_total === 1 ? '' : 's') + ' loaded</p>' +
-          '<p>Players in room (' + s.players.length + '):</p>' +
-          '<div>' + pills + '</div>' +
-          actionArea;
-
-      } else if (s.phase === "VOTING") {
-        let buttons = s.players.map(function(p) {
-          return '<button class="choice" onclick="vote(\'' + p.replace(/'/g, "\\'") + '\', this)">' + p + '</button>';
-        }).join("");
-
-        app.innerHTML =
-          '<p class="small">Question ' + s.q_num + ' of ' + s.q_total + '</p>' +
-          '<h2>' + s.question + '</h2>' +
-          '<p>Votes in: ' + s.voted_count + ' / ' + s.players.length + '</p>' +
-          buttons;
-
-      } else if (s.phase === "RESULTS") {
-        const sorted = Object.entries(s.votes).sort(function(a, b) { return b[1] - a[1]; });
-        let rows = sorted.map(function(item) {
-          return '<div class="result-row"><span>' + item[0] + '</span><strong>' + item[1] + ' vote' + (item[1] === 1 ? '' : 's') + '</strong></div>';
-        }).join("");
-        let nextBtn = isHost
-          ? '<button onclick="send(\'NEXT\')" style="margin-top:16px">Next Question</button>'
-          : '<p>Waiting for ' + s.host + '...</p>';
-
-        app.innerHTML = '<h2>Results: ' + s.question + '</h2>' + rows + nextBtn;
-
-      } else if (s.phase === "END") {
-        app.innerHTML = '<h2>Game Over!</h2><button onclick="location.reload()">Play Again</button>';
+      if (msg.type === "vote_progress") {
+        document.getElementById("vote-status").textContent = `Votes in: ${msg.voted_count} / ${msg.total_players}`;
       }
-    }
-
-    function vote(target, btn) {
-      document.querySelectorAll(".choice").forEach(function(b) { b.disabled = true; });
-      btn.style.background = "#10b981";
-      send("VOTE", { target: target });
-    }
-  </script>
-</body>
-</html>
+      if (msg.type === "results") {
+        showView("view-results");
+        document.getElementById("results-question").textContent = msg.question;
+        const bars = document.getElementById("results-bars");
+        bars.innerHTML = "";
+        const totalVotes = Object.values(msg.tallies).reduce((a, b) => a + b, 0) || 1;
